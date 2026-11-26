@@ -1,12 +1,37 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
+import { useFocusEffect } from "expo-router";
 import { Screen } from "@/components/ui/screen";
 import { useSession } from "@/features/auth/auth-session";
-import TrackerCard from "@/features/tracker/components/tracker-card";
+import TrackerCard from "@/features/session/components/tracker-card";
 import StatCard from "@/features/stats/components/stat-card";
 import ActivityList from "@/features/activity/components/activity-list";
+import { useStartSession } from "@/features/session/session-context";
+import { Button } from "@/components/ui/button";
 
 export default function HomeScreen() {
   const { user, signOut } = useSession();
+  const { refreshTick } = useStartSession();
+  const [reloadCount, setReloadCount] = useState(0);
+
+  const today = useMemo(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      setReloadCount((prev) => prev + 1);
+    }, []),
+  );
+
+  useEffect(() => {
+    if (refreshTick > 0) {
+      setReloadCount((prev) => prev + 1);
+    }
+  }, [refreshTick]);
+
+  const syncToken = `${refreshTick}-${reloadCount}`;
 
   return (
     <Screen className="">
@@ -20,26 +45,27 @@ export default function HomeScreen() {
             Welcome {user !== null ? user.name : ""}!
           </Text>
         </View>
-        <TouchableOpacity
+        {/*<TouchableOpacity
           onPress={() => signOut()}
           className="w-14 h-14 mt-2 bg-secondary rounded-full shadow-md"
-        ></TouchableOpacity>
+        />*/}
+        <Button
+          icon="close"
+          variant="primary"
+          className="w-14 h-14 mt-2 bg-primary/30 rounded-full shadow-md"
+          onPress={() => signOut()}
+        />
       </View>
 
-      <TrackerCard
-        title="Tracking - Project"
-        time="1:25:59"
-        goalTitle="Goal • started 9:12 "
-      />
+      <TrackerCard />
 
       <View className="flex-row justify-center gap-4">
-        <StatCard time />
-
-        <StatCard streak />
+        <StatCard time refreshToken={syncToken} />
+        <StatCard streak refreshToken={syncToken} />
       </View>
 
-      {/* <ActivityList date={new Date(Date.now() - 24 * 60 * 60 * 1000)} /> */}
-      <ActivityList date={new Date()} />
+      <ActivityList date={today} refreshToken={syncToken} />
+      <View className="pt-5"></View>
     </Screen>
   );
 }

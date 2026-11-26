@@ -44,9 +44,9 @@ class GoalService:
         if goal is None:
             raise GoalNotFound
 
-        if payload.title.strip():
+        if payload.title is not None and payload.title.strip():
             goal.title = payload.title
-        if payload.completed:
+        if payload.completed is not None:
             goal.completed = payload.completed
 
         self._db.commit()

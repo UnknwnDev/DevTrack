@@ -39,6 +39,7 @@ export function useApiClient() {
       endpoint: string,
       options: RequestInit = {},
     ): Promise<T> {
+      // console.log("API: ", options);
       const sendRequest = (token?: string | null) => {
         const headers = new Headers(options.headers);
 
@@ -68,6 +69,7 @@ export function useApiClient() {
         );
       }
 
+      // console.log("API Response: ", response);
       return response.json() as Promise<T>;
     },
     [accessToken, refreshToken, onAccessTokenUpdated],

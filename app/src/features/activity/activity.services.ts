@@ -77,24 +77,27 @@ export async function getActivity(
   const hours = Math.floor(activity.duration / 3600);
   const minutes = Math.floor((activity.duration % 3600) / 60);
 
-  const goalData = await apiClient<GoalResponse>(`/goals/${activity.goal_id}`);
+  const time = new Date(activity.start_time).toLocaleTimeString([], {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+
+  const goalData = activity.goal_id
+    ? await apiClient<GoalResponse>(`/goals/${activity.goal_id}`)
+    : { goal: { title: `Session ${time}`, proj_id: null } };
 
   const goal = goalData.goal;
 
-  const projectData = await apiClient<ProjectResponse>(
-    `/projects/${goal.proj_id}`,
-  );
-
+  const projectData = goal.proj_id
+    ? await apiClient<ProjectResponse>(`/projects/${goal.proj_id}`)
+    : { project: { name: null } };
   const project = projectData.project;
 
-  console.log(goal);
   return {
     goalTitle: goal.title ?? "No goal",
     projectTitle: project.name ?? "—",
+    proj_id: goal.proj_id ?? null,
     duration: hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`,
-    time: new Date(activity.start_time).toLocaleTimeString([], {
-      hour: "numeric",
-      minute: "2-digit",
-    }),
+    time: time,
   };
 }

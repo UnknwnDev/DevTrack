@@ -18,6 +18,9 @@ const iconMap = {
   pause: "pause",
   play: "play-arrow",
   stop: "stop",
+  timer: "timer",
+  folder: "folder",
+  arrowBack: "arrow-back",
 } as const;
 
 export type IconName = keyof typeof iconMap;

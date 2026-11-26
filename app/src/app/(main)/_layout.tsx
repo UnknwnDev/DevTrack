@@ -1,18 +1,19 @@
-import { useAppTheme } from '@/theme/theme';
-import { Stack } from 'expo-router/stack';
-
+import { Stack } from "expo-router";
+import { SessionTimerProvider } from "@/features/session/session-context";
 
 export default function MainLayout() {
-  const { theme } = useAppTheme();
-  return <Stack screenOptions={{
-    headerBackButtonDisplayMode: 'minimal',
-    headerBackTitle: '',
-    headerShadowVisible: false,
-    headerStyle: { backgroundColor: theme.bg },
-    headerTintColor: theme.text,
-    headerTitle: "",
-    contentStyle: { backgroundColor: theme.bg }
-  }}>
-    <Stack.Screen name='(tabs)' options={{ headerShown: false }} />
-  </Stack>
+  return (
+    <SessionTimerProvider>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="session"
+          options={{
+            presentation: "modal",
+            animation: "slide_from_bottom",
+          }}
+        />
+      </Stack>
+    </SessionTimerProvider>
+  );
 }

@@ -3,13 +3,19 @@ import { Text, View } from "react-native";
 import { getStat } from "../stats.services";
 import { useEffect, useState } from "react";
 import { useApiClient } from "@/lib/api/api";
+import { useStartSession } from "@/features/session/session-context";
 
 interface CardProp {
   time?: boolean;
   streak?: boolean;
+  refreshToken?: string | number;
 }
 
-export default function StatCard({ time = false, streak = false }: CardProp) {
+export default function StatCard({
+  time = false,
+  streak = false,
+  refreshToken = 0,
+}: CardProp) {
   const type = streak ? "streak" : "time";
 
   const [title, setTitle] = useState("");
@@ -17,6 +23,7 @@ export default function StatCard({ time = false, streak = false }: CardProp) {
   const [desc, setDesc] = useState("");
 
   const apiClient = useApiClient();
+  const { refreshTick } = useStartSession();
 
   useEffect(() => {
     let cancelled = false;
@@ -39,7 +46,7 @@ export default function StatCard({ time = false, streak = false }: CardProp) {
     return () => {
       cancelled = true;
     };
-  }, [type]);
+  }, [apiClient, type, refreshTick, refreshToken]);
 
   return (
     <Card className="grow">

@@ -10,6 +10,7 @@ export type ActivityData = {
 export type Activity = {
   goalTitle: string;
   projectTitle: string;
+  proj_id: string | number | null;
   duration: string;
   time: string;
 };

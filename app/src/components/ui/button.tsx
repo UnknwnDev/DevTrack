@@ -15,6 +15,7 @@ type ButtonProps = PressableProps & {
   loading?: boolean;
   fullWidth?: boolean;
   textClassName?: string;
+  onPress?: () => void;
 };
 
 export function Button({
@@ -26,6 +27,7 @@ export function Button({
   disabled,
   className = "",
   textClassName = "",
+  onPress,
   ...props
 }: ButtonProps) {
   const isDisabled = disabled || loading;
@@ -55,6 +57,7 @@ export function Button({
 
   return (
     <Pressable
+      onPress={onPress}
       disabled={isDisabled}
       className={twMerge(
         `
